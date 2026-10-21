@@ -15,6 +15,7 @@ HELPDESCRIPTION
     printf 'Usage: cat FILE [...] | %q %s\n' "$(basename "$1")" '... [-]'
 }
 
+# Duplicated to +/additionalSedArgs=/ extendedToBasicRegexp
 typeset -a additionalSedArgs=()
 while [ $# -ne 0 ]
 do
