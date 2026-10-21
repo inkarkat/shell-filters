@@ -3,13 +3,13 @@
 printUsage()
 {
     cat <<HELPDESCRIPTION
-Convert each passed FILE contents / REGEXP from basic regular expression syntax to
-extended syntax.
+Convert each passed FILE contents / REGEXP from basic regular expression syntax
+to extended syntax.
 HELPDESCRIPTION
     echo
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" '[-u|--unbuffered] [-?|-h|--help]'
+    printf 'Usage: %q %s\n' "$(basename "$1")" '[-u|--unbuffered] [-?|-h|--help] ...'
     printf 'Usage: %q %s\n' "$(basename "$1")" '... -- FILE [...]'
     printf 'Usage: %q %s\n' "$(basename "$1")" '... REGEXP [...]'
     printf 'Usage: cat FILE [...] | %q %s\n' "$(basename "$1")" '... [-]'
