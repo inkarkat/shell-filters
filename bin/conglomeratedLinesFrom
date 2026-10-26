@@ -1,6 +1,8 @@
 #!/bin/bash
 shopt -qs nullglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 : ${CONGLOMERATEDLINESFROM_COMMAND_JOINER=;}
 : ${CONGLOMERATEDLINESFROM_EXEC_END=;}
 : ${CONGLOMERATEDLINESFROM_COLOR_HISTORY_DATE='[3;37m'}
@@ -405,6 +407,8 @@ ARGIND == ARGC - 1 {
 
     return $status
 }
+
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 
 if [ -n "$commands" ]; then
     if [ "$isSuccessfulOnly" ]; then

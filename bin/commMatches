@@ -2,6 +2,8 @@
 set -o pipefail
 shopt -qs extglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
@@ -93,6 +95,8 @@ filterOther()
     fi \
     	| sort --unique > "$TMPFILE2"
 }
+
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 
 tee >(sed -E -ne "s/${pattern//\//\\/}//gp" | sort --unique > "$TMPFILE1") \
     | filterOther \

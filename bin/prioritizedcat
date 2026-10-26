@@ -1,6 +1,8 @@
 #!/bin/bash
 shopt -qs extglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 printUsage()
 {
     cat <<HELPTEXT
@@ -19,6 +21,7 @@ HELPTEXT
     printf 'Usage: %q %s\n' "$(basename "$1")" '-v|--invert-match [GREP-OPTIONS ...] PATTERN [--] [FILE ...] [-?|-h|--help]'
     printf 'Usage: cat FILE [...] | %q %s\n' "$(basename "$1")" '-v|--invert-match [GREP-OPTIONS ...] PATTERN'
 }
+
 hasPattern=
 typeset -a grepArgs=()
 while [ $# -ne 0 ]
@@ -53,5 +56,6 @@ done
 TMPFILE="$(mktemp --tmpdir "$(basename -- "$0")-XXXXXX" 2>/dev/null || echo "${TMPDIR:-/tmp}/$(basename -- "$0").$$$RANDOM")"
 trap '${DEBUG:+debugcommand --module cleanup --} rm -f -- "$TMPFILE" 2>/dev/null' EXIT
 
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 sourceCommand=; [ $# -eq 0 ] || sourceCommand=cat
 eval "${sourceCommand}${sourceCommand:+ \"\$@\" | }tee \"\$TMPFILE\"" | grep "${grepArgs[@]}" || cat "$TMPFILE"
