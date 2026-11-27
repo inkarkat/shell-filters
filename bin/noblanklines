@@ -1,7 +1,7 @@
 #!/bin/sed -uf
 
 ## Remove any lines that just contain whitespace or are completely empty from
-## the output.
+## the input.
 ##
 ## Usage: noblanklines FILE [...]
 ## Usage: cat FILE [...] | noblanklines

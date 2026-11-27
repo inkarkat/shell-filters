@@ -1,7 +1,7 @@
 #!/bin/sed -uf
 
 ## Remove ANSI escape sequences for controlling the terminal (i.e. moving /
-## positioning the cursor, clearing lines / the terminal, etc.) from the output.
+## positioning the cursor, clearing lines / the terminal, etc.) from the input.
 ##
 ## Usage: notermctrl FILE [...]
 ## Usage: cat FILE [...] | notermctrl

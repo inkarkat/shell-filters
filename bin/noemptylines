@@ -1,6 +1,6 @@
 #!/bin/sed -uf
 
-## Remove any completely empty lines from the output.
+## Remove any completely empty lines from the input.
 ##
 ## Usage: noemptylines FILE [...]
 ## Usage: cat FILE [...] | noemptylines

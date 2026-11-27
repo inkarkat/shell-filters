@@ -9,7 +9,7 @@ set -o pipefail
 printUsage()
 {
     cat <<HELPTEXT
-Remove ANSI escape sequences for ATTRIBUTE and/or COLOR selectively from the output.
+Remove ANSI escape sequences for ATTRIBUTE and/or COLOR selectively from the input.
 HELPTEXT
     echo
     local attributeColorSyntax; attributeColorSyntax="$(colored --list-colors)" || exit 3

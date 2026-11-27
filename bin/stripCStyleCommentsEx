@@ -1,6 +1,6 @@
 #!/bin/sed -nf
 
-## Remove C-style /* ... */ and C++-style // comments from the output.
+## Remove C-style /* ... */ and C++-style // comments from the input.
 ##
 ## Usage: stripCStyleCommentsEx FILE [...]
 ## Usage: cat FILE [...] | stripCStyleCommentsEx

@@ -1,6 +1,6 @@
 #!/bin/sed -uf
 
-## Remove any ANSI escape sequences (not just coloring) from the output.
+## Remove any ANSI escape sequences (not just coloring) from the input.
 ##
 ## Usage: noansi FILE [...]
 ## Usage: cat FILE [...] | noansi
