@@ -1,0 +1,23 @@
+#!/bin/sed -uf
+
+## Remove the first (that has indent) line's indent from the input.
+##
+## Usage: unindent FILE [...]
+## Usage: cat FILE [...] | unindent
+
+# Skip unindented lines.
+/^[[:space:]]\+/!b
+
+x
+    /^$/{
+	# Capture indent.
+	g
+	h
+	s/[^[:space:]].*$//
+    }
+x
+
+G
+s/^\(.*\)\n\([[:space:]]\+\)$/\2\n\1/	# Swap
+s/^\([[:space:]]\+\)\n\1//
+s/^\([[:space:]]\+\)\n//
