@@ -1,0 +1,36 @@
+#!/bin/sed -uf
+
+## Remove the first (that has indent) line's indent from the input.
+## Resets when indent cannot be removed from a line that has indent.
+##
+## Usage: unindent FILE [...]
+## Usage: cat FILE [...] | unindent
+
+# Skip unindented lines.
+/^[[:space:]]\+/!b
+
+x
+    /^$/{
+	# Capture indent.
+	g
+	h
+	s/[^[:space:]].*$//
+    }
+x
+
+:unindent
+G
+s/^\(.*\)\n\([[:space:]]\+\)$/\2\n\1/	# Swap
+t neutralizeForUnindent; :neutralizeForUnindent
+s/^\([[:space:]]\+\)\n\1//
+t
+
+# Failed to remove previous indent.
+s/^\([[:space:]]\+\)\n//    # Revert to original line.
+x
+    # Re-capture indent.
+    g
+    h
+    s/[^[:space:]].*$//
+x
+b unindent
