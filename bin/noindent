@@ -1,0 +1,8 @@
+#!/bin/sed -uf
+
+## Remove any indent from the input.
+##
+## Usage: noindent FILE [...]
+## Usage: cat FILE [...] | noindent
+
+s/^[[:space:]]\+//
