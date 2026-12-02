@@ -1,0 +1,10 @@
+#!/bin/sed -uf
+
+## Convert word(s) to Word(s) with the first letter in uppercase.
+##
+## Usage: capitalize FILE [...]
+## Usage: cat FILE [...] | capitalize
+
+s/\b\(a\|an\|and\|are\|as\|at\|be\|but\|by\|for\|for\|from\|in\|is\|it\|nor\|not\|of\|on\|or\|per\|so\|the\|to\|up\|via\|yet\)\b/X&X/g
+s/\b\([[:lower:]]\)\([[:lower:]]\+\)\b/\u\1\2/g
+s/X\([[:lower:]]\+\)X/\1/g

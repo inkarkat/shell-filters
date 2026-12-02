@@ -1,0 +1,8 @@
+#!/bin/sed -uf
+
+## Convert Word(s) to word(s) with the first letter in lowercase.
+##
+## Usage: decapitalize FILE [...]
+## Usage: cat FILE [...] | decapitalize
+
+s/\b\([[:upper:]]\)\([^[:upper:][:space:]]\+\)\b/\l\1\2/g
