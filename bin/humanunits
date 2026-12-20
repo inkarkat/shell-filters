@@ -45,4 +45,4 @@ convertToHumanUnits()
 	| sed -e ':begin' -e 's/ \d007$//' -e t -e '$!N; s/\n//g; t begin'
 }
 
-eval "${*:+cat -- "$@" |}" convertToHumanUnits
+eval "${*:+cat -- \"\$@\" |}" convertToHumanUnits
