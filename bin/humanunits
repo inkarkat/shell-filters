@@ -21,10 +21,12 @@ convertToHumanUnits()
 {
     # numfmt only converts leading numbers, only if they are followed by
     # whitespace, and tries to keep the existing width if there's whitespace in
-    # front of the number. Anything after the number is skipped, so we need to
-    # split up line(s) on each (non-alnum +) number. By matching non-alnum, we
-    # accept prefixes like " or ( (even though numfmt does not), but don't match
-    # inside "foobar3000".
+    # front of the number.
+    # To maintain tab-separation (which numfmt would render into spaces), we put
+    # runs of tabs onto separate lines.
+    # Anything after the number is skipped, so we need to split up line(s) on each
+    # (non-alnum +) number. By matching non-alnum, we accept prefixes like " or (
+    # (even though numfmt does not), but don't match inside "foobar3000".
     # That single non-alnum and/or a single whitespace is kept on the original
     # line, any additional whitespace (usable for padding) and the number are
     # broken to the next one. So a single space means translation as-is, while
@@ -38,11 +40,13 @@ convertToHumanUnits()
     # newlines into space (to maintain the whitespace necessary for numfmt to
     # accept it) + ^G (numfmt doesn't pass through ASCI 00 = NUL), and
     # retranslate afterwards.
-    sed -e 's/$/ \d007/' \
+    sed \
+	    -e 's/$/ \d007/' \
+	    -e 's/\t\+/\n&\n/g' \
 	    -e 's/\(\(\x1b\[[0-9:;?]*[[:alpha:]]\|[^[:alnum:][:space:]]\)[[:space:]]\?\|[[:space:]]\)\([[:space:]]*[0-9]\+\)/\1\n\3/g' \
 	    -e 's/\(\(^\|[[:space:]]*\)[0-9]\+\)\(\(\x1b\[[0-9:;?]*[[:alpha:]]\|[^[:alnum:][:space:]]\)\)/\1\n\3/g' \
 	| numfmt --invalid=ignore "${toArg[@]}" \
 	| sed -e ':begin' -e 's/ \d007$//' -e t -e '$!N; s/\n//g; t begin'
 }
 
-eval "${*:+cat -- "$@" |}" convertToHumanUnits
+eval "${*:+cat -- \"\$@\" |}" convertToHumanUnits
