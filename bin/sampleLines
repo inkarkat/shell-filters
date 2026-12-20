@@ -247,7 +247,32 @@ let count=0
 isAgain=
 isFirstExpiry=t
 
-[ -z "$transformCommands" ] || coproc TRANSFORMER { eval "$transformCommands"; } # Start a coproc to transform individual lines; this is much more efficient than starting a new process for each line.
+getFifo()
+{
+    local i tempFifo
+    for ((i = 0; i < 5; i++))
+    do
+	tempFifo="$(mktemp --dry-run --tmpdir="${XDG_RUNTIME_DIR:-/tmp}" "$(basename -- "$0")-XXXXXX" 2>/dev/null || echo "${XDG_RUNTIME_DIR:-/tmp}/$(basename -- "$0").$$$RANDOM")"
+	if mkfifo -m 600 "$tempFifo" 2>/dev/null; then	# mkfifo fails when the file already exists; this handles the race condition.
+	    printf %s "$tempFifo"
+	    return 0
+	fi
+    done
+    return 1
+}
+
+makeFifoCoproc()
+{
+    local -n nameRef="${1:?}" namePidRef="${1}_PID"; shift
+    local inFifo outFifo
+    inFifo=$(getFifo) && outFifo=$(getFifo) || return 1
+
+    { eval "$transformCommands"; } <"$inFifo" >"$outFifo" &
+    namePidRef=$!   # Note: Cannot check for failure here, and even the PID isn't dropped immediately; we'll only find out once we're interacting through the FIFOs.
+    exec {nameRef[1]}>"$inFifo" {nameRef[0]}<"$outFifo"
+    rm -- "$inFifo" "$outFifo"
+}
+[ -z "$transformCommands" ] || makeFifoCoproc TRANSFORMER # Start an async process with in/outputs connected via FIFOs to process individual lines; this is much more efficient than starting a new process for each line.
 keepResetPrefix=
 while IFS=$'\n' read -r line || { [ -n "$summarizeWhat" ] || suffix=; [ -n "$line" ]; }
 do
