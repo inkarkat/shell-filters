@@ -28,8 +28,13 @@ BEGIN {
     }
 }
 
+function isNumber(x) {
+    return (x + 0 == x)
+}
 function tally(value)
 {
+    if (! isNumber(value)) return
+
     hasValue = 1
     min = (value < min ? value : min)
     max = (value > max ? value : max)
@@ -54,11 +59,11 @@ END {
 	if (! hasValue) {
 	    exit 99
 	} else if (only == "min") {
-	    printf "%d\n", min
+	    printf "%G\n", min
 	} else if (only == "max") {
-	    printf "%d\n", max
+	    printf "%G\n", max
 	} else {
-	    printf "%d%s%d\n", min, separator, max
+	    printf "%G%s%G\n", min, separator, max
 	}
     }
 }
