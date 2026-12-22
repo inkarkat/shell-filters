@@ -59,11 +59,11 @@ END {
 	if (! hasValue) {
 	    exit 99
 	} else if (only == "min") {
-	    printf "%d\n", min
+	    printf "%G\n", min
 	} else if (only == "max") {
-	    printf "%d\n", max
+	    printf "%G\n", max
 	} else {
-	    printf "%d%s%d\n", min, separator, max
+	    printf "%G%s%G\n", min, separator, max
 	}
     }
 }
