@@ -28,8 +28,13 @@ BEGIN {
     }
 }
 
+function isNumber(x) {
+    return (x + 0 == x)
+}
 function tally(value)
 {
+    if (! isNumber(value)) return
+
     hasValue = 1
     min = (value < min ? value : min)
     max = (value > max ? value : max)
