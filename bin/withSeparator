@@ -85,18 +85,18 @@ isFirst=t
 for c in "${commands[@]}"
 do
     if [ "$isFirst" ]; then
-	eval "${redirection:+{}" "${c}" "${redirection:+; \} }${redirection}" | outputOrError
+	eval "${redirection:+{}" "${c}" "${redirection:+; \} }${redirection}" | inputOrError
 	typeset -a states=("${PIPESTATUS[@]}")
 	[ ${states[-1]} -eq 0 ] && isFirst=
 
 	# Emulate pipefail excluding the last pipeline (our foreign
-	# outputOrError).
+	# inputOrError).
 	for thisStatus in "${states[@]:0:$((${#states[@]}-1))}"
 	do
 	    [ $thisStatus -eq 0 ] || status=$thisStatus
 	done
     else
-	eval "${redirection:+{}" "${c}" "${redirection:+; \} }${redirection}" | { outputAndPrintf '%s' "$separator" || :; }
+	eval "${redirection:+{}" "${c}" "${redirection:+; \} }${redirection}" | { inputAndPrintf '%s' "$separator" || :; }
     fi
 done
 exit $status
