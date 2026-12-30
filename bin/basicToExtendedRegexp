@@ -15,14 +15,12 @@ HELPDESCRIPTION
     printf 'Usage: cat FILE [...] | %q %s\n' "$(basename "$1")" '... [-]'
 }
 
-# Duplicated to +/additionalSedArgs=/ extendedToBasicRegexp
-typeset -a additionalSedArgs=()
 while [ $# -ne 0 ]
 do
     case "$1" in
 	--help|-h|-\?)	shift; printUsage "$0"; exit 0;;
 	--unbuffered|-u)
-			additionalSedArgs+=("$1"); shift;;
+			shift;;
 	--)		break;;
 	-)		break;; # For supporting special - FILE without prior --
 	-*)		{ echo "ERROR: Unknown option \"$1\"!"; echo; printUsage "$0"; } >&2; exit 2;;
@@ -30,27 +28,142 @@ do
     esac
 done
 
-typeset -a CONVERT=(
-    sed \
-	"${additionalSedArgs[@]}" \
-	-e 's/\\\\/\n\n/g' \
-	-e 's/\(^\|[^\\]\)\([+?{}|()]\)/\1\n\2/g' \
-	-e 's/\([+?{}|()]\)\([+?{}|()]\)/\1\n\2/g' \
-	-e 's/\\\([+?{}|()]\)/\1/g' \
-	-e 's/\n/\\/g'
-)
+bre_to_ere() {
+    local bre=$1
+    local ere=
+    local c next
+    local i=0
+    local in_bracket=0
+    local bracket_first=0
+
+    while (( i < ${#bre} )); do
+	c=${bre:i:1}
+
+	if (( in_bracket )); then
+	    case $c in
+		']')
+		    if (( bracket_first )); then
+			# Initial ] is literal.
+			ere+=$c
+			bracket_first=0
+		    else
+			# End of bracket expression.
+			ere+=$c
+			in_bracket=0
+		    fi
+		    ((i++))
+		    ;;
+
+		'^')
+		    ere+=$c
+		    # An initial ^ does not consume the initial ] position.
+		    ((i++))
+		    ;;
+
+		'[')
+		    next=${bre:i+1:1}
+		    case $next in
+			':'|'.'|'=')
+			    # Skip POSIX character class, collating symbol,
+			    # or equivalence class, including its closing pair.
+			    local marker=$next
+			    local j=$((i + 2))
+
+			    while (( j + 1 < ${#bre} )); do
+				if [[ ${bre:j:1} == "$marker" &&
+				    ${bre:j+1:1} == ']' ]]; then
+				    break
+				fi
+				((j++))
+			    done
+
+			    ere+=${bre:i:j-i+2}
+			    i=$((j + 2))
+			    bracket_first=0
+			    ;;
+
+			*)
+			    ere+=$c
+			    ((i++))
+			    bracket_first=0
+			    ;;
+		    esac
+		    ;;
+
+		*)
+		    ere+=$c
+		    ((i++))
+		    bracket_first=0
+		    ;;
+	    esac
+	    continue
+	fi
+
+	case $c in
+	    '[')
+		ere+=$c
+		in_bracket=1
+		bracket_first=1
+		((i++))
+		;;
+
+	    \\)
+		if (( i + 1 < ${#bre} )); then
+		    next=${bre:i+1:1}
+
+		    case $next in
+			'('|')'|'{'|'}'|'|'|'+'|'?')
+			    # BRE operator becomes ERE operator.
+			    ere+=$next
+			    ;;
+			*)
+			    # Preserve other escapes, including backrefs.
+			    ere+="\\$next"
+			    ;;
+		    esac
+
+		    ((i+=2))
+		else
+		    ere+=$c
+		    ((i++))
+		fi
+		;;
+
+	    '('|')'|'{'|'}'|'|'|'+'|'?')
+		# Unescaped ERE metacharacters are literals in BRE.
+		ere+="\\$c"
+		((i++))
+		;;
+
+	    *)
+		ere+=$c
+		((i++))
+		;;
+	esac
+    done
+
+    printf '%s\n' "$ere"
+}
+
+convertInput()
+{
+    while IFS=$'\n' read -r regexp || [ -n "$regexp" ]
+    do
+	bre_to_ere "$regexp"
+    done
+}
 
 if [ $# -eq 0 -o "$*" = - ]; then
-    exec "${CONVERT[@]}"
+    convertInput
 elif [ $# -ge 2 -a "$1" = '--' ]; then
     shift
     for filespec
     do
-	cat -- "$filespec" | "${CONVERT[@]}"
+	cat -- "$filespec" | convertInput
     done
 else
     for regexp
     do
-	printf '%s\n' "$regexp" | "${CONVERT[@]}"
+	bre_to_ere "$regexp"
     done
 fi

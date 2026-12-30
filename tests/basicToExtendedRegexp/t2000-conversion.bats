@@ -22,6 +22,21 @@ load fixture
     done
 }
 
+@test "convert basic regexp with collections" {
+    typeset -A data=(
+	['[^a-c]']='[^a-c]'
+	['\([xyz()]\|[^a-c{}]\)\{1,3\}']='([xyz()]|[^a-c{}]){1,3}'
+	['\([^[:alpha:]/\(){}]\)\{1,3\}']='([^[:alpha:]/\(){}]){1,3}'
+    )
+
+    for basicRegexp in "${!data[@]}"
+    do
+	run -0 basicToExtendedRegexp "$basicRegexp" \
+	    && assert_output "${data["$basicRegexp"]}" \
+	    || fail "$basicRegexp should yield ${data["$basicRegexp"]}"
+    done
+}
+
 @test "convert basic regexps from stdin" {
     run -0 basicToExtendedRegexp <<'EOF'
 ^foo.*bar$
